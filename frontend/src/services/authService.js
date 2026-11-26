@@ -38,8 +38,21 @@ export const loginUser=async (credentials)=>{
 
 
 
-// {
-//   "username": "User A",
-//   "email": "usera@test.com",
-//   "password": "Test123456!"
-// }
+
+
+export const getCurrentUser = async (token) => {
+    const response = await fetch(`${API_URL}/auth/me`, {
+        method: "GET",
+        headers: {
+            Authorization: `Bearer ${token}`
+        }
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+        throw new Error(result.message || "Failed to retrieve user");
+    }
+
+    return result.data;
+};

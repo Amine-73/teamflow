@@ -1,10 +1,17 @@
 const API_URL = import.meta.env.VITE_API_URL;
 
 
+const getAuthHeaders = () => ({
+    Authorization: `Bearer ${sessionStorage.getItem("token")}`
+});
+
 
 export const getTasks = async () => {
     const response = await fetch(
-        `${API_URL}/tasks`
+        `${API_URL}/tasks`,
+        {
+            headers: getAuthHeaders()
+        }
     );
 
     if (!response.ok) {
@@ -23,8 +30,9 @@ export const getTasks = async () => {
 export const createTask=async (newTask)=>{
     const response=await fetch(`${API_URL}/tasks`,{
         method:"POST",
-        headers:{
-            "Content-Type":"application/json"
+        headers: {
+            ...getAuthHeaders(),
+            "Content-Type": "application/json"
         },
         body:JSON.stringify(newTask)
     })
@@ -39,8 +47,9 @@ export const createTask=async (newTask)=>{
 export const updateTask=async (id,updateTask)=>{
     const response=await fetch(`${API_URL}/tasks/${id}`,{
         method:"PATCH",
-        headers:{
-            "Content-Type":"application/json"
+        headers: {
+            ...getAuthHeaders(),
+            "Content-Type": "application/json"
         },
         body:JSON.stringify(updateTask),
     })
@@ -55,8 +64,9 @@ export const updateTask=async (id,updateTask)=>{
 export const deleteTask=async (id)=>{
     const response=await fetch(`${API_URL}/tasks/${id}`,{
         method:"DELETE",
+        headers: getAuthHeaders()
     });
-    if(!response.ok){
+    if(!response.ok){3
         throw new Error (`Failed to Delete task ${response.status}`)
     }
     

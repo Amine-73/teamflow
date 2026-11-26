@@ -1,5 +1,6 @@
 import { useState } from "react";
 import {useAuth} from "../context/AuthContext"
+import { useNavigate } from "react-router-dom";
 
 
 export const Login=()=>{
@@ -7,6 +8,8 @@ export const Login=()=>{
     const [password, setPassword] = useState("");
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(false);
+    const navigate = useNavigate();
+
 
     const { login } =useAuth();
 
@@ -20,6 +23,7 @@ export const Login=()=>{
                 password:password
             }
             await login(credentials)
+            navigate("/dashboard");
         } catch (error) {
             setError(error.message)
         }finally{

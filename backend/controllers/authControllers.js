@@ -95,3 +95,34 @@ export const loginUser=async (req,res,next)=>{
         next(error)
     }
 }
+
+
+export const getMe = async (req, res, next) => {
+    try {
+        const id = req.user.id;
+
+        const user = await User.findById(id).select("-password");
+
+        if (!user) {
+            return res.status(404).json({
+                success: false,
+                message: "User Not found"
+            });
+        }
+
+        const data = {
+            userId: user._id,
+            username: user.username,
+            email: user.email
+        };
+
+        res.status(200).json({
+            success: true,
+            message: "User retrieved successfully",
+            data
+        });
+
+    } catch (error) {
+        next(error);
+    }
+};

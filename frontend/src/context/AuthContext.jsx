@@ -1,20 +1,44 @@
 import { createContext,useState,useEffect,useContext } from "react";
-import { loginUser } from "../services/authService";
+import { loginUser,getCurrentUser } from "../services/authService";
 
 
 export const AuthContext=createContext()
+
+
 
 
 export const AuthProvider=({children})=>{
 
     const [user, setUser] = useState(null);
     const [token, setToken] = useState(null);
-    useEffect(() => {
-        const savedToken = sessionStorage.getItem("token");
+    const [isInitializing, setIsInitializing] = useState(true);
+    
 
-        if (savedToken) {
-            setToken(savedToken);
-        }
+    useEffect(() => {
+        const initializeAuth = async () => {
+            try {
+                // 1. Retrieve saved token
+                const savedToken=sessionStorage.getItem("token");
+
+                // 2. Check if token exists
+                if(savedToken){
+                    setToken(savedToken);
+                    const user = await getCurrentUser(savedToken);
+                    setUser(user);
+                }
+                
+
+            } catch (error) {
+                sessionStorage.removeItem("token");
+                setToken(null);
+                setUser(null);
+
+            } finally {
+                setIsInitializing(false);
+            }
+        };
+
+        initializeAuth();
     }, []);
 
     const login = async (credentials) => {
@@ -36,7 +60,15 @@ export const AuthProvider=({children})=>{
         sessionStorage.removeItem("token");
     }
 
-    export const useAuth = () => {
+    
+    return (
+    <AuthContext.Provider value={{ user, token, login,logout ,isInitializing}}>
+        {children}
+    </AuthContext.Provider>
+);
+}
+
+export const useAuth = () => {
         const context = useContext(AuthContext);
 
         if (!context) {
@@ -45,9 +77,3 @@ export const AuthProvider=({children})=>{
 
         return context;
     };
-    return (
-    <AuthContext.Provider value={{ user, token, login,logout }}>
-        {children}
-    </AuthContext.Provider>
-);
-}
