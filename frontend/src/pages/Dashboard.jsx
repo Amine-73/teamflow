@@ -4,7 +4,9 @@ import TaskList from '../components/TaskList';
 import EditTaskForm from '../components/EditTaskForm';
 import { useState, useEffect } from 'react';
 import { deleteTask, getTasks, updateTask } from '../services/taskServices';
-
+import { useAuth } from "../context/AuthContext";
+import { useNavigate } from "react-router-dom";
+import Navbar from "../components/Navbar";
 
 
 
@@ -18,10 +20,13 @@ function Dashboard() {
   const [error,setError]=useState("")
   const [deletingTaskId, setDeletingTaskId] = useState(null);
 
+    const { user, logout } = useAuth();
+    const navigate = useNavigate();
+
   
+   
 
-
-  const filterTasks=tasks.filter((task) =>{
+    const filterTasks=tasks.filter((task) =>{
     const matchesStatus = statusFilter==="all" ? task :  task.status===statusFilter;
     const matchesPriority = priorityFilter==="all" ? task : task.priority===priorityFilter;
     const matchesSearch =task.title.toLowerCase().includes(searchTerm.toLowerCase());
@@ -150,93 +155,106 @@ function Dashboard() {
 
   return (
     <main className="dashboard">
+        <Navbar />
 
-        <header className="dashboard-header">
-            <div>
-                <h1>TeamFlow</h1>
-                <p>Manage your team's work, all in one place.</p>
+        {/* Statistics */}
+        <section className="dashboard-stats">
+            <div className="stat-card total-stat">
+                <h3>Total Tasks</h3>
+                <p>{totalTasks}</p>
             </div>
-        </header>
 
-        <section className="dashboard-create">
-            <AddTaskForm onTaskCreated={handleTaskCreated}/>
+            <div className="stat-card progress-stat">
+                <h3>In-progress Tasks</h3>
+                <p>{inprogressTasks}</p>
+            </div>
+
+            <div className="stat-card completed-stat">
+                <h3>Completed Tasks</h3>
+                <p>{completedTasks}</p>
+            </div>
         </section>
 
-      <section className="dashboard-stats">
-        <div className="stat-card total-stat">
-            <h3>Total Tasks</h3>
-            <p>{totalTasks}</p>
-        </div>
+        {/* Main workspace */}
+        <section className="dashboard-workspace">
 
-        <div className="stat-card progress-stat">
-            <h3>In-progress Tasks</h3>
-            <p>{inprogressTasks}</p>
-        </div>
+            {/* Left column */}
+            <div className="dashboard-tasks">
 
-        <div className="stat-card completed-stat">
-            <h3>Completed Tasks</h3>
-            <p>{completedTasks}</p>
-        </div>
-    </section>
+                <div className="filter-toolbar">
+                    <div className="filter-group">
+                        <label htmlFor="status-filter">Status</label>
+                        <select
+                            id="status-filter"
+                            value={statusFilter}
+                            onChange={(event) => setStatusFilter(event.target.value)}
+                        >
+                            <option value="all">All Tasks</option>
+                            <option value="to-do">To Do</option>
+                            <option value="in-progress">In Progress</option>
+                            <option value="done">Done</option>
+                        </select>
+                    </div>
 
+                    <div className="filter-group">
+                        <label htmlFor="priority-filter">Priority</label>
+                        <select
+                            id="priority-filter"
+                            value={priorityFilter}
+                            onChange={(event) => setPriorityFilter(event.target.value)}
+                        >
+                            <option value="all">All Priorities</option>
+                            <option value="high">High</option>
+                            <option value="medium">Medium</option>
+                            <option value="low">Low</option>
+                        </select>
+                    </div>
 
-      <div className="filter-toolbar">
-            <div className="filter-group">
-                <label htmlFor="status-filter">Status</label>
-                <select
-                    id="status-filter"
-                    value={statusFilter}
-                    onChange={(event) => setStatusFilter(event.target.value)}
-                >
-                    <option value="all">All Tasks</option>
-                    <option value="to-do">To Do</option>
-                    <option value="in-progress">In Progress</option>
-                    <option value="done">Done</option>
-                </select>
+                    <div className="filter-group search-group">
+                        <label htmlFor="task-search">Search tasks</label>
+                        <input
+                            id="task-search"
+                            type="text"
+                            value={searchTerm}
+                            placeholder="Search by task title..."
+                            onChange={(event) => setSearchTerm(event.target.value)}
+                        />
+                    </div>
+                </div>
+
+                <div className="tasks-section">
+                    <h2>My Tasks</h2>
+
+                    {loading && <p>Loading...</p>}
+                    {error && <p className="error-message">{error}</p>}
+
+                    <TaskList
+                        onEditTask={setEditingTask}
+                        tasks={filterTasks}
+                        deleteTask={handleDeleteTask}
+                        deletingTaskId={deletingTaskId}
+                        oneUpdatedTask={handleUpdateStatus}
+                        onUpdatePriority={handleUpdatePriority}
+                    />
+                </div>
+
             </div>
 
-            <div className="filter-group">
-                <label htmlFor="priority-filter">Priority</label>
-                <select
-                    id="priority-filter"
-                    value={priorityFilter}
-                    onChange={(event) => setPriorityFilter(event.target.value)}
-                >
-                    <option value="all">All Priorities</option>
-                    <option value="high">High</option>
-                    <option value="medium">Medium</option>
-                    <option value="low">Low</option>
-                </select>
-            </div>
+            {/* Right column */}
+            <aside className="dashboard-create">
+                <AddTaskForm onTaskCreated={handleTaskCreated} />
+            </aside>
 
-            <div className="filter-group search-group">
-                <label htmlFor="task-search">Search tasks</label>
-                <input
-                    id="task-search"
-                    type="text"
-                    value={searchTerm}
-                    placeholder="Search by task title..."
-                    onChange={(event) => setSearchTerm(event.target.value)}
-                />
-            </div>
-        </div>
+        </section>
 
-        {loading && <p>Loading ...</p>}
-        {error  && <p className="error-message">{error}</p>}
-      <TaskList onEditTask={setEditingTask}
-        tasks={filterTasks} 
-        deleteTask={handleDeleteTask}
-        deletingTaskId={deletingTaskId}
-        oneUpdatedTask={handleUpdateStatus} 
-        onUpdatePriority={handleUpdatePriority}/>
-      {editingTask && (
-          <EditTaskForm
-              key={editingTask._id}
-              task={editingTask}
-              onSave={handleEditTask}
-              onCancel={() => setEditingTask(null)}
-          />
-      )}
+        {editingTask && (
+            <EditTaskForm
+                key={editingTask._id}
+                task={editingTask}
+                onSave={handleEditTask}
+                onCancel={() => setEditingTask(null)}
+            />
+        )}
     </main>
   )
 }

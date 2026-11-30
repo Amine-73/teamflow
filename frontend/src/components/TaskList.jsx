@@ -2,8 +2,6 @@ function TaskList({tasks=[],deleteTask,oneUpdatedTask,onUpdatePriority,onEditTas
     
     return(
         <section className="task-list">
-            <h2>My Tasks</h2>
-
             <ul className="tasks">
                 {tasks.map((e) => (
                     <li className="task-card" key={e._id}>

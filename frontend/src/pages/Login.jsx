@@ -1,3 +1,4 @@
+import "../auth.css"
 import { useState } from "react";
 import {useAuth} from "../context/AuthContext"
 import { useNavigate } from "react-router-dom";
@@ -33,13 +34,59 @@ export const Login=()=>{
 
 
     return (
-        <form onSubmit={handleSubmit}>
-            <label htmlFor="email">Email :</label>
-            <input type="email" id="email" value={email} onChange={(e)=>setEmail(e.target.value)} required />
-            <label htmlFor="password">Password :</label>
-            <input type="password" id="password" value={password} onChange={(e)=>setPassword(e.target.value)} required />
-            {error && <p className="error-message" >{error}</p>}
-            <button type="submit" disabled={loading}>{loading ? "Verify ...": "Login"}</button>
-        </form>
+        <main className="auth-page">
+        <section className="auth-card">
+
+            <div className="auth-brand">
+                <h1>TeamFlow</h1>
+                <p>Welcome back! Sign in to continue.</p>
+            </div>
+
+            <form className="auth-form" onSubmit={handleSubmit}>
+
+                <div className="form-group">
+                    <label htmlFor="email">Email address</label>
+                    <input
+                        type="email"
+                        id="email"
+                        placeholder="you@example.com"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        required
+                    />
+                </div>
+
+                <div className="form-group">
+                    <label htmlFor="password">Password</label>
+                    <input
+                        type="password"
+                        id="password"
+                        placeholder="Enter your password"
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        required
+                    />
+                </div>
+
+                {error && (
+                    <p className="auth-error">{error}</p>
+                )}
+
+                <button
+                    className="auth-button"
+                    type="submit"
+                    disabled={loading}
+                >
+                    {loading ? "Signing in..." : "Sign in"}
+                </button>
+
+            </form>
+
+            <div className="auth-footer">
+                Don't have an account? <a href="/register">Create account</a>
+            </div>
+
+        </section>
+    </main>
     )
 }

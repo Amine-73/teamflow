@@ -15,8 +15,8 @@ body {
     margin: 0;
     min-width: 320px;
     min-height: 100vh;
-    background-color: #15161c;
-    color: #f3f4f6;
+    background-color: #f8fafc;
+    color: #111827;
 }
 
 #root {

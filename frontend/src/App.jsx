@@ -3,6 +3,7 @@ import { Routes, Route, Navigate } from "react-router-dom";
 import Dashboard from "./pages/Dashboard";
 import { Login } from "./pages/Login";
 import ProtectedRoute from "./components/ProtectedRoute";
+import Register from "./pages/Register";
 
 
 
@@ -25,6 +26,7 @@ function App() {
             />
 
             <Route path="/" element={<Navigate to="/dashboard" replace />} />
+            <Route path="/register" element={<Register/>} />
         </Routes>
     );
 }
