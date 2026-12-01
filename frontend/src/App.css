@@ -131,21 +131,6 @@
     text-align: left;
 }
 
-.tasks {
-    list-style: none;
-    padding: 0;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px;
-}
-
-.task-card {
-    background: #ffffff;
-    color: #111827;
-    border: 1px solid #e5e7eb;
-    border-radius: 12px;
-    padding: 20px;
-}
 
 .task-card h3 {
     margin: 0 0 12px;
@@ -162,7 +147,7 @@
     border: none;
     border-radius: 6px;
     padding: 8px 14px;
-    margin:8px;
+    margin:0px;
     cursor: pointer;
 }
 
@@ -178,46 +163,14 @@
 
 
 /* Task card layout */
-.task-card {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    background: #ffffff;
-    color: #111827;
-    border: 1px solid #e5e7eb;
-    border-radius: 14px;
-    padding: 24px;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
 
-.task-card:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
-}
-
-.task-card-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-}
 
 .task-card-header h3 {
     margin: 0;
     font-size: 18px;
 }
 
-.task-card-details p {
-    margin: 8px 0;
-    color: #6b7280;
-}
 
-.task-card-actions {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 10px;
-}
 
 
 
@@ -267,15 +220,7 @@
 
 
 /* Task action buttons */
-.task-card-actions button {
-    border: none;
-    border-radius: 7px;
-    padding: 9px 14px;
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: background 0.2s ease, transform 0.2s ease;
-}
+
 
 .delete-btn {
     background: #fee2e2;
@@ -477,14 +422,20 @@
 
 /* Main dashboard layout */
 .dashboard {
-    width: 100%;
+
+    margin-left: 250px;
     min-height: 100vh;
     display: flex;
     flex-direction: column;
     gap: 28px;
-    padding: 24px;
-    box-sizing: border-box;
+    
+   
     background-color: #f8fafc;
+    margin-left: 250px;
+    width: calc(100% - 250px);
+    min-height: 100vh;
+    padding: 0;
+    box-sizing: border-box;
 }
 
 /* Dashboard Navbar */
@@ -576,6 +527,166 @@
 
 
 
+/* ____________________________________________________ */
+/* ____________________________________________________ */
+/* ____________________________________________________ */
+/* Task cards grid */
+.tasks {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+/* Task card */
+.task-card {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: 24px;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.task-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+}
+
+/* Header */
+.task-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.task-card-header h3 {
+    margin: 0;
+    color: #0f172a;
+    font-size: 17px;
+    font-weight: 650;
+    overflow-wrap: anywhere;
+}
+
+/* Description and priority */
+.task-card-details p {
+    margin: 0 0 12px;
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.task-priority {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #64748b;
+    font-size: 13px;
+}
+
+/* Controls */
+.task-card-controls {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 10px;
+}
+
+.task-card-controls label {
+    color: #475569;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.task-card-controls select {
+    width: 100%;
+    min-width: 0;
+    padding: 9px 10px;
+    border: 1px solid #dbe1ea;
+    border-radius: 7px;
+    background: #f8fafc;
+    color: #334155;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.task-card-controls select:focus {
+    outline: 2px solid #bfdbfe;
+    border-color: #2563eb;
+}
+
+/* Actions */
+.task-card-actions {
+    display: flex;
+    gap: 10px;
+    padding-top: 4px;
+}
+
+.task-card-actions button {
+    width: 90px;
+    height: 42px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    flex-shrink: 0;
+    border: none;
+    border-radius: 8px;
+    padding: 0;
+
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+@media (max-width: 1100px) {
+    .tasks {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 480px) {
+    .task-card {
+        padding: 18px;
+    }
+}
+
+/* _________________________________ */
+
+.empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 48px 24px;
+    background: #ffffff;
+    border: 1px dashed #cbd5e1;
+    border-radius: 14px;
+}
+
+.empty-state h3 {
+    margin: 0 0 10px;
+    color: #0f172a;
+    font-size: 20px;
+}
+
+.empty-state p {
+    margin: 0;
+    color: #64748b;
+    font-size: 14px;
+}
+
+/* ---------------------------------------- */
+
 /* Main dashboard workspace */
 .dashboard-workspace {
     display: grid;
@@ -618,6 +729,94 @@
     .dashboard-create {
         grid-row: 1;
     }
+}
+
+
+/* Sidebar */
+.sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 250px;
+    height: 100vh;
+    background: #0f172a;
+    color: #ffffff;
+    display: flex;
+    flex-direction: column;
+    padding: 28px 20px;
+    z-index: 1000;
+}
+
+.sidebar-brand {
+    margin-bottom: 45px;
+}
+
+.sidebar-brand h2 {
+    font-size: 25px;
+    margin: 0 0 6px;
+    color: #ffffff;
+}
+
+.sidebar-brand p {
+    font-size: 13px;
+    color: #94a3b8;
+    margin: 0;
+}
+
+.sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.sidebar-nav a {
+    text-decoration: none;
+    color: #cbd5e1;
+    padding: 13px 15px;
+    border-radius: 8px;
+    font-size: 15px;
+    transition: 0.2s ease;
+}
+
+.sidebar-nav a:hover {
+    background: #1e293b;
+    color: #ffffff;
+}
+
+.sidebar-nav a.active {
+    background: #2563eb;
+    color: #ffffff;
+}
+
+.sidebar-bottom {
+    margin-top: auto;
+}
+
+.sidebar-bottom button {
+    width: 100%;
+    padding: 13px 15px;
+    border: none;
+    border-radius: 8px;
+    background: #1e293b;
+    color: #ffffff;
+    cursor: pointer;
+    font-size: 15px;
+}
+
+.sidebar-bottom button:hover {
+    background: #334155;
+}
+
+
+
+.dashboard-main {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    padding: 24px;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
 }
 
 
