@@ -1,172 +1,50 @@
-import '../App.css';
-import AddTaskForm from '../components/AddTaskForm';
-import TaskList from '../components/TaskList';
-import EditTaskForm from '../components/EditTaskForm';
-import { useState, useEffect } from 'react';
-import { deleteTask, getTasks, updateTask } from '../services/taskServices';
-import { useAuth } from "../context/AuthContext";
-import { useNavigate } from "react-router-dom";
-import Navbar from "../components/Navbar";
-import Sidebar from "../components/Sidebar";
-import { useOutletContext } from 'react-router-dom';
+
+import "../App.css";
+import { useOutletContext } from "react-router-dom";
+
+const Dashboard = () => {
+    const { tasks, loading, error } = useOutletContext();
+
+    const totalTasks = tasks.length;
+
+    const inprogressTasks = tasks.filter(
+        (task) => task.status === "in-progress"
+    ).length;
+
+    const completedTasks = tasks.filter(
+        (task) => task.status === "done"
+    ).length;
+
+    const todoTasks = tasks.filter(
+        (task) => task.status === "to-do"
+    ).length;
+
+    const highPriorityTasks = tasks.filter(
+        (task) => task.priority === "high"
+    ).length;
+
+    const mediumPriorityTasks = tasks.filter(
+        (task) => task.priority === "medium"
+    ).length;
+
+    const lowPriorityTasks = tasks.filter(
+        (task) => task.priority === "low"
+    ).length;
+
+    const recentTasks = tasks.slice(0, 4);
 
 
+    const completionRate = totalTasks === 0
+    ? 0
+    : Math.round((completedTasks / totalTasks) * 100);
 
-function Dashboard() {
-//   const [tasks,setTasks]=useState([]);
-  const [editingTask, setEditingTask] = useState(null);
-  const [statusFilter,setStatusFilter]=useState("all");
-  const [priorityFilter,setPriorityFilter]=useState("all");
-  const [searchTerm,setSearchTerm]=useState("");
-//   const [loading,setLoading]=useState(false);
-//   const [error,setError]=useState("")
-//   const [deletingTaskId, setDeletingTaskId] = useState(null);
+    return (
+        <div className="dashboard-overview">
 
+            <h2>Dashboard Overview</h2>
 
-    const { user, logout } = useAuth();
-    const navigate = useNavigate();
-
-    const {
-        tasks,
-        setTasks,
-        loading,
-        error
-    } = useOutletContext();
-  
-   
-
-    const filterTasks=tasks.filter((task) =>{
-    const matchesStatus = statusFilter==="all" ? task :  task.status===statusFilter;
-    const matchesPriority = priorityFilter==="all" ? task : task.priority===priorityFilter;
-    const matchesSearch =task.title.toLowerCase().includes(searchTerm.toLowerCase());
-        
-        return matchesStatus && matchesPriority && matchesSearch;
-    });
-
-
-
-
-
-//   useEffect(()=>{
-//         const fetchTasks = async () => {
-//         setLoading(true);
-//         setError("");
-
-//         try {
-//             const allTask=await getTasks()
-//             setTasks(allTask)
-
-//         } catch (error) {
-//             setError(error.message)
-//             console.error(error.message)
-//         } finally {
-//             setLoading(false)
-//         }
-//     };
-
-//     fetchTasks();
-// }, []);
- 
-
-
-
-    // const handleTaskCreated = (createdTask) => {
-    // setTasks((previousTasks) => [
-    //     createdTask,
-    //     ...previousTasks
-    // ]);
-    // };
-
-
-
-
-
-    // const handleDeleteTask=async (id)=>{
-    //     setDeletingTaskId(id);
-    //   try {
-    //     await deleteTask(id)
-    //     setTasks((previousTasks) =>
-    //         previousTasks.filter((task) => task._id !== id)
-    //     );
-    //   } catch (error) {
-    //     setError(error.message)
-    //     console.error(error.message);
-    //   }finally{
-    //     setDeletingTaskId(null)
-    //   }
-    // }
-
-
-
-
-
-
-//     const handleUpdateStatus = async (id, newStatus) => {
-//     try {
-//         const updatedTask=await updateTask(id, { status: newStatus });
-//         setTasks((previousTasks) =>
-//             previousTasks.map((task) =>
-//                 task._id === updatedTask._id ? updatedTask : task
-//             )
-//         );
-//     } catch (error) {
-//         setError(error.message);
-//         console.error("Failed to update status:", error.message);
-//     }
-//   };
-
-
-
-
-
-
-//   const handleUpdatePriority = async (id, newPriority) => {
-//     try {
-//         const updatedPriority=await updateTask(id, { priority: newPriority });
-//         setTasks((previousTasks) =>
-//             previousTasks.map((task) =>
-//                 task._id === updatedPriority._id ? updatedPriority : task
-//             )
-//         );
-//     } catch (error) {
-//         setError(error.message);
-//         console.error("Failed to update priority:", error.message);
-//     }
-//   };
-
-
-
-
-
-
-
-
-//   const handleEditTask = async (id, updatedData) => {
-//     try {
-//         const updatedTask = await updateTask(id, updatedData);
-//         setTasks((previousTasks) =>
-//             previousTasks.map((task) =>
-//                 task._id === updatedTask._id ? updatedTask : task
-//             )
-//         );
-//         setEditingTask(null)
-//     } catch (error) {
-//         setError(error.message);
-//         console.error("Failed to edit task:", error.message);
-//     }
-// };
-
-  const totalTasks=tasks.length;
-  const inprogressTasks=(tasks.filter((e)=>(e.status==="in-progress"))).length;
-  const completedTasks=(tasks.filter((e)=>(e.status==="done"))).length;
-
-   
-
-  return (
-    <div className="dashboard">
-        <Sidebar />
-        <main  className="dashboard-main">
-            <Navbar />
+            {loading && <p>Loading tasks...</p>}
+            {error && <p className="error-message">{error}</p>}
 
             {/* Statistics */}
             <section className="dashboard-stats">
@@ -176,100 +54,104 @@ function Dashboard() {
                 </div>
 
                 <div className="stat-card progress-stat">
-                    <h3>In-progress Tasks</h3>
+                    <h3>In Progress</h3>
                     <p>{inprogressTasks}</p>
                 </div>
 
                 <div className="stat-card completed-stat">
-                    <h3>Completed Tasks</h3>
+                    <h3>Completed</h3>
                     <p>{completedTasks}</p>
                 </div>
             </section>
 
-            {/* Main workspace */}
-            <section className="dashboard-workspace">
-
-                {/* Left column */}
-                <div className="dashboard-tasks">
-
-                    <div className="filter-toolbar">
-                        <div className="filter-group">
-                            <label htmlFor="status-filter">Status</label>
-                            <select
-                                id="status-filter"
-                                value={statusFilter}
-                                onChange={(event) => setStatusFilter(event.target.value)}
-                            >
-                                <option value="all">All Tasks</option>
-                                <option value="to-do">To Do</option>
-                                <option value="in-progress">In Progress</option>
-                                <option value="done">Done</option>
-                            </select>
-                        </div>
-
-                        <div className="filter-group">
-                            <label htmlFor="priority-filter">Priority</label>
-                            <select
-                                id="priority-filter"
-                                value={priorityFilter}
-                                onChange={(event) => setPriorityFilter(event.target.value)}
-                            >
-                                <option value="all">All Priorities</option>
-                                <option value="high">High</option>
-                                <option value="medium">Medium</option>
-                                <option value="low">Low</option>
-                            </select>
-                        </div>
-
-                        <div className="filter-group search-group">
-                            <label htmlFor="task-search">Search tasks</label>
-                            <input
-                                id="task-search"
-                                type="text"
-                                value={searchTerm}
-                                placeholder="Search by task title..."
-                                onChange={(event) => setSearchTerm(event.target.value)}
-                            />
-                        </div>
+            {/* Task breakdown */}
+            <section className="dashboard-analytics">
+                <div className="analytics-card">
+                    <h3>Tasks by Status</h3>
+                    <div className="analytics-item">
+                        <p>To Do</p>
+                        <strong>{todoTasks}</strong>
                     </div>
 
-                    <div className="tasks-section">
-                        <h2>My Tasks</h2>
-
-                        {loading && <p>Loading...</p>}
-                        {error && <p className="error-message">{error}</p>}
-
-                        <TaskList
-                            onEditTask={setEditingTask}
-                            tasks={filterTasks}
-                            totalTasks={tasks.length}
-                            deleteTask={handleDeleteTask}
-                            deletingTaskId={deletingTaskId}
-                            oneUpdatedTask={handleUpdateStatus}
-                            onUpdatePriority={handleUpdatePriority}
-                        />
+                    <div className="analytics-item">
+                        <p>In Progress</p>
+                        <strong>{inprogressTasks}</strong>
                     </div>
 
+                    <div className="analytics-item">
+                        <p>Completed</p>
+                        <strong>{completedTasks}</strong>
+                    </div>
                 </div>
 
-                {/* Right column */}
-                <aside className="dashboard-create">
-                    <AddTaskForm onTaskCreated={handleTaskCreated} />
-                </aside>
+                <div className="analytics-card">
+                    <h3>Tasks by Priority</h3>
+                    <div className="analytics-item">
+                        <p>High</p>
+                        <strong>{highPriorityTasks}</strong>
+                    </div>
 
+                    <div className="analytics-item">
+                        <p>Medium</p>
+                        <strong>{mediumPriorityTasks}</strong>
+                    </div>
+
+                    <div className="analytics-item">
+                        <p>Low</p>
+                        <strong>{lowPriorityTasks}</strong>
+                    </div>
+                </div>
+                <div className="analytics-card">
+                    <h3>Task Completion</h3>
+
+                    <strong>{completionRate}%</strong>
+
+                    <div className="progress-bar">
+                        <div
+                            className="progress-fill"
+                            style={{ width: `${completionRate}%` }}
+                        ></div>
+                    </div>
+                </div>
             </section>
 
-            {editingTask && (
-                <EditTaskForm
-                    key={editingTask._id}
-                    task={editingTask}
-                    onSave={handleEditTask}
-                    onCancel={() => setEditingTask(null)}
-                />
-            )}
-        </main>
-    </div>
-  )
-}
+            {/* Recent tasks */}
+            <section className="recent-tasks">
+                <div className="recent-tasks-header">
+                    <h3>Recently Created Tasks</h3>
+                    <span>Latest 4 tasks</span>
+                </div>
+                <div className="recent-tasks-list">
+                    {/* Map through recentTasks here */}
+                    {recentTasks.length===0 ? 
+                    (<p>No tasks created yet.</p>)
+                : (
+                    recentTasks.map((task) => (
+                        <div className="recent-task-card" key={task._id}>
+                            <div className="recent-task-info">
+                                <h4>{task.title}</h4>
+                                <p>{task.description || "No description provided."}</p>
+                            </div>
+
+                            <div className="recent-task-meta">
+                                <span className={`status-badge ${task.status}`}>
+                                    {task.status}
+                                </span>
+
+                                <span className={`priority-badge ${task.priority}`}>
+                                    {task.priority}
+                                </span>
+                            </div>
+                        </div>
+                    ))
+                )}
+                </div>
+
+                
+            </section>
+
+        </div>
+    );
+};
 
 export default Dashboard;

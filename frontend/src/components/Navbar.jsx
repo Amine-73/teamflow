@@ -4,12 +4,8 @@ import { useNavigate} from "react-router-dom";
 
 const Navbar=()=>{
     const {user,logout}=useAuth();
-    const navigate=useNavigate()
 
-    const handleLogout=()=>{
-        logout();
-        navigate("/login")
-    }
+
     return(
         <header className="dashboard-header">
             <div className="navbar-brand">
@@ -25,9 +21,7 @@ const Navbar=()=>{
                     <p>Welcome, {user?.username}</p>
                 </div>
 
-                <button className="logout-btn" onClick={handleLogout}>
-                    Logout
-                </button>
+               
             </div>
         </header>
     )

@@ -3,24 +3,78 @@ import { useState } from "react";
 function EditTaskForm({ task, onSave, onCancel }){
     const [title,setTitle]=useState(task.title);
     const [description,setDescription]=useState(task.description || "")
+    const [saving, setSaving] = useState(false);
+    const [error, setError] = useState("");
+    
 
-    const handleSubmit=(event)=>{
+    const handleSubmit = async (event) => {
         event.preventDefault();
-        const updatedForm={
-        title,
-        description
+
+        if (!title.trim()) {
+            setError("Task title is required.");
+            return;
         }
-        onSave(task._id,updatedForm)
-    }
+
+        setSaving(true);
+        setError("");
+
+        try {
+            await onSave(task._id, {
+                title: title.trim(),
+                description: description.trim()
+            });
+        } catch (error) {
+            setError(error.message);
+            throw error;
+        } finally {
+            setSaving(false);
+        }
+    };
     
 
     return(
-        <form action="" onSubmit={handleSubmit}>
-            <input type="text" value={title}  onChange={(e)=>setTitle(e.target.value)} required/>
-            <textarea name="" id="" value={description} onChange={(e)=>setDescription(e.target.value)}></textarea>
-            <button type="submit">Save</button>
-            <button type="button" onClick={onCancel}>Cancel</button>
-        </form>
+        <div className="modal-overlay" onClick={onCancel}>
+        <div
+            className="edit-modal"
+            onClick={(event) => event.stopPropagation()}
+        >
+            <div className="edit-modal-header">
+                <h2>Edit Task</h2>
+                <button type="button" onClick={onCancel}>
+                    &times;
+                </button>
+            </div>
+
+            <form onSubmit={handleSubmit}>
+                <label htmlFor="edit-title">Task Title</label>
+                <input
+                    id="edit-title"
+                    type="text"
+                    value={title}
+                    onChange={(event) => setTitle(event.target.value)}
+                    required
+                />
+
+                <label htmlFor="edit-description">Description</label>
+                <textarea
+                    id="edit-description"
+                    value={description}
+                    onChange={(event) => setDescription(event.target.value)}
+                />
+
+                <div className="edit-modal-actions">
+                    <button type="button" onClick={onCancel}>
+                        Cancel
+                    </button>
+
+                    <button type="submit" disabled={saving}>
+                        {saving ? "Saving..." : "Save Changes"}
+                    </button>
+                    {error && <p className="error-message">{error}</p>}
+                </div>
+            </form>
+        </div>
+    </div>
     )
 
 }

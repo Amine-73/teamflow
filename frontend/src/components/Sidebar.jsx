@@ -1,11 +1,25 @@
 import { NavLink } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
-
+import { useState } from "react";
 const Sidebar = () => {
     const { logout } = useAuth();
+    const [isOpen, setIsOpen] = useState(false);
 
     return (
-        <aside className="sidebar">
+        <section>
+            <button
+                className="mobile-menu-btn"
+                onClick={() => setIsOpen(!isOpen)}
+            >
+                ☰
+            </button>
+            {isOpen && (
+                    <div
+                        className="sidebar-overlay"
+                        onClick={() => setIsOpen(false)}
+                    />
+                )}
+            <aside className={`sidebar ${isOpen ? "sidebar-open" : ""}`}>
             {/* Brand */}
             <div className="sidebar-brand">
                 <h2>TeamFlow</h2>
@@ -14,26 +28,27 @@ const Sidebar = () => {
 
             {/* Navigation */}
             <nav className="sidebar-nav">
-                <NavLink to="/dashboard">
+                <NavLink onClick={() => setIsOpen(false)} to="/dashboard" end>
                     Dashboard
                 </NavLink>
 
-                <NavLink to="/dashboard">
+                <NavLink onClick={() => setIsOpen(false)} to="/tasks" end >
                     My Tasks
                 </NavLink>
 
-                <NavLink to="/dashboard">
+                <NavLink onClick={() => setIsOpen(false)} to="/tasks/new">
                     Create Task
                 </NavLink>
             </nav>
-
             {/* Logout */}
             <div className="sidebar-bottom">
                 <button onClick={logout}>
                     Logout
                 </button>
             </div>
-        </aside>
+            </aside>
+        </section>
+        
     );
 };
 
