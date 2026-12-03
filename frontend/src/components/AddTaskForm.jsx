@@ -9,7 +9,8 @@ function AddTaskForm({onTaskCreated}){
     const [status,setStatus]=useState("to-do");
     const [priority,setPriority]=useState("medium");
     const [loading,setLoading]=useState(false);
-    const [error,setError]=useState("")
+    const [error,setError]=useState("");
+    const [dueDate, setDueDate] = useState("");
     
     const handleSubmit=async (event)=>{
         event.preventDefault();
@@ -19,7 +20,8 @@ function AddTaskForm({onTaskCreated}){
             title,
             description,
             status,
-            priority
+            priority,
+            dueDate: dueDate || null
         };
 
         try {
@@ -32,6 +34,7 @@ function AddTaskForm({onTaskCreated}){
             setDescription("");
             setStatus("to-do")
             setPriority("medium")
+            setDueDate("");
         } catch (error) {
             setError(error.message)
             console.error(error.message);
@@ -67,6 +70,15 @@ function AddTaskForm({onTaskCreated}){
                     value={description}
                     onChange={(event) => setDescription(event.target.value)}
                     placeholder="Describe your task..."
+                />
+            </div>
+            <div className="form-group">
+                <label htmlFor="dueDate">Due Date</label>
+                <input
+                    type="date"
+                    id="dueDate"
+                    value={dueDate}
+                    onChange={(event) => setDueDate(event.target.value)}
                 />
             </div>
 

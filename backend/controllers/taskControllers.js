@@ -17,7 +17,7 @@ export const getTasks=async(req,res,next)=>{
 
 export const createNewTask=async (req,res,next)=>{
     try {
-        const {title,description,status,priority}=req.body;
+        const {title,description,status,priority,dueDate}=req.body;
         const owner=req.user.id
         if(!owner){
             return res.status(401).json({
@@ -25,7 +25,14 @@ export const createNewTask=async (req,res,next)=>{
                 message: "Unauthorized"
             });
         }
-        const newTask=new Task({owner,title,description,status,priority});
+        const newTask=new Task({
+            owner,
+            title,
+            description,
+            status,
+            priority,
+            dueDate
+        });
         
         await newTask.save()
         res.status(201).json({"success": true,"message": "Task created successfully","data": newTask});
@@ -63,7 +70,7 @@ export const getTaskById=async(req,res,next)=>{
 
 export const updateTaskById=async (req,res,next)=>{
     try{
-        const {title,description,status,priority}=req.body;
+        const {title,description,status,priority,dueDate}=req.body;
         const {id}=req.params;
         const updateData={};
         const owner=req.user.id;
@@ -71,6 +78,7 @@ export const updateTaskById=async (req,res,next)=>{
         if(description !== undefined) updateData.description=description;
         if(status !== undefined) updateData.status=status;
         if(priority !== undefined) updateData.priority=priority;
+        if(dueDate !== undefined) updateData.dueDate=dueDate;
 
         if (Object.keys(updateData).length === 0) {
         return res.status(400).json({

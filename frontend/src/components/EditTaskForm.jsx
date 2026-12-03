@@ -5,7 +5,7 @@ function EditTaskForm({ task, onSave, onCancel }){
     const [description,setDescription]=useState(task.description || "")
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState("");
-    
+    const [dueDate, setDueDate] = useState(task.dueDate ? task.dueDate.slice(0, 10) : "");
 
     const handleSubmit = async (event) => {
         event.preventDefault();
@@ -21,7 +21,8 @@ function EditTaskForm({ task, onSave, onCancel }){
         try {
             await onSave(task._id, {
                 title: title.trim(),
-                description: description.trim()
+                description: description.trim(),
+                dueDate: dueDate || null
             });
         } catch (error) {
             setError(error.message);
@@ -60,6 +61,13 @@ function EditTaskForm({ task, onSave, onCancel }){
                     id="edit-description"
                     value={description}
                     onChange={(event) => setDescription(event.target.value)}
+                />
+                <label htmlFor="edit-dueDate">Due Date</label>
+                <input
+                    id="edit-dueDate"
+                    type="date"
+                    value={dueDate}
+                    onChange={(event) => setDueDate(event.target.value)}
                 />
 
                 <div className="edit-modal-actions">

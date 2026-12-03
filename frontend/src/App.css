@@ -916,6 +916,28 @@
     cursor: not-allowed;
 }
 
+
+.task-due-date {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    color: #475569;
+    font-size: 14px;
+}
+
+.task-due-date.overdue {
+    color: #b91c1c;
+}
+
+.overdue-label {
+    padding: 4px 9px;
+    border-radius: 20px;
+    background: #fee2e2;
+    color: #b91c1c;
+    font-size: 12px;
+}
+
 @keyframes modalAppear {
     from {
         opacity: 0;

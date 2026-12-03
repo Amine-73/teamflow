@@ -10,6 +10,10 @@ const TaskSchema=new mongoose.Schema({
     description:{type:String,maxlength:500},
     status:{type:String,enum:["done","in-progress","to-do"],default:"to-do"},
     priority:{type:String,enum:["high","medium","low"],default:"medium"},
+    dueDate: {
+        type: Date,
+        default: null
+    }
 },
     {
     timestamps: true

@@ -126,24 +126,63 @@ const Dashboard = () => {
                     {recentTasks.length===0 ? 
                     (<p>No tasks created yet.</p>)
                 : (
-                    recentTasks.map((task) => (
-                        <div className="recent-task-card" key={task._id}>
-                            <div className="recent-task-info">
-                                <h4>{task.title}</h4>
-                                <p>{task.description || "No description provided."}</p>
-                            </div>
+                    recentTasks.map((task) => {
+                        const dueDate = task.dueDate
+                            ? String(task.dueDate).slice(0, 10)
+                            : "";
 
-                            <div className="recent-task-meta">
-                                <span className={`status-badge ${task.status}`}>
-                                    {task.status}
-                                </span>
+                        const now = new Date();
+                        const today = [
+                            now.getFullYear(),
+                            String(now.getMonth() + 1).padStart(2, "0"),
+                            String(now.getDate()).padStart(2, "0")
+                        ].join("-");
 
-                                <span className={`priority-badge ${task.priority}`}>
-                                    {task.priority}
-                                </span>
+                        const isOverdue =
+                            Boolean(dueDate) &&
+                            task.status !== "done" &&
+                            dueDate < today;
+
+                        return (
+                            <div className="recent-task-card" key={task._id}>
+                                <div className="recent-task-info">
+                                    <h4>{task.title}</h4>
+                                    <p>
+                                        {task.description || "No description provided."}
+                                    </p>
+
+                                    <div className={`task-due-date ${isOverdue ? "overdue" : ""}`}>
+                                        {dueDate ? (
+                                            <>
+                                                <span>Due date: </span>
+                                                <strong>
+                                                    {new Date(`${dueDate}T00:00:00`).toLocaleDateString()}
+                                                </strong>
+
+                                                {isOverdue && (
+                                                    <strong className="overdue-label">
+                                                        Overdue
+                                                    </strong>
+                                                )}
+                                            </>
+                                        ) : (
+                                            <span>No deadline set</span>
+                                        )}
+                                    </div>
+                                </div>
+
+                                <div className="recent-task-meta">
+                                    <span className={`status-badge ${task.status}`}>
+                                        {task.status}
+                                    </span>
+
+                                    <span className={`priority-badge ${task.priority}`}>
+                                        {task.priority}
+                                    </span>
+                                </div>
                             </div>
-                        </div>
-                    ))
+                        );
+                    })
                 )}
                 </div>
 

@@ -12,10 +12,18 @@ dotenv.config();
 const app=express();
 
 app.use(express.json());
+app.use(helmet());
+
+const allowedOrigins = [
+    "http://localhost:5173",
+    "http://localhost:4173",
+    process.env.CLIENT_URL
+].filter(Boolean);
+
 app.use(cors({
-    origin:"http://localhost:5173"
+    origin: allowedOrigins
 }));
-app.use(helmet())
+
 app.get("/api/health",(req,res)=>{
     res.json({"message":"Teamflow api is running "})
 })

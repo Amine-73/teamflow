@@ -1,8 +1,7 @@
-import { createContext,useState,useEffect,useContext } from "react";
-import { loginUser,getCurrentUser } from "../services/authService";
+import { useState, useEffect } from "react";
+import { loginUser, getCurrentUser } from "../services/authService";
+import { AuthContext } from "./authContextDefinition";
 
-
-export const AuthContext=createContext()
 
 
 
@@ -28,7 +27,7 @@ export const AuthProvider=({children})=>{
                 }
                 
 
-            } catch (error) {
+            } catch {
                 sessionStorage.removeItem("token");
                 setToken(null);
                 setUser(null);
@@ -68,12 +67,3 @@ export const AuthProvider=({children})=>{
 );
 }
 
-export const useAuth = () => {
-        const context = useContext(AuthContext);
-
-        if (!context) {
-            throw new Error("useAuth must be used within AuthProvider");
-        }
-
-        return context;
-    };
