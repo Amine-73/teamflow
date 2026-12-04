@@ -7,6 +7,9 @@ import authRoutes from './routes/authRoutes.js'
 import { errorMiddleware } from "./middleware/errorMiddleware.js";
 import helmet from "helmet";
 import { rateLimit } from "express-rate-limit";
+// import dns from "dns";
+
+// dns.setServers(['8.8.8.8', '1.1.1.1']);
 
 dotenv.config();
 const app=express();
@@ -19,6 +22,9 @@ const allowedOrigins = [
     "http://localhost:4173",
     process.env.CLIENT_URL
 ].filter(Boolean);
+
+
+
 
 app.use(cors({
     origin: allowedOrigins
