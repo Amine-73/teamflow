@@ -61,6 +61,8 @@ const Register=()=>{
                     <label htmlFor="email">Email address</label>
                     <input
                         type="email"
+                        name="email"
+                        value={email}
                         id="email"
                         placeholder="you@example.com"
                         value={email}

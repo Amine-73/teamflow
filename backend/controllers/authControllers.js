@@ -13,15 +13,28 @@ const generateToken = (userId) => {
     );
 };
 
+const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+
 
 export const authUser = async (req, res, next) => {
     try {
-        // 1. Extract username, email and password
-        const {username,email,password}=req.body;
+        const { username, email, password } = req.body;
 
-        // 2. Validate required fields
-        if(!username || !email || !password){
-            return res.status(400).json({success:false,message:"username ,email and password required !!"})
+        // 1. Validate required fields
+        if (!username || !email || !password) {
+            return res.status(400).json({
+                success: false,
+                message: "Username, email and password are required."
+            });
+        }
+
+        // 2. Validate email format
+        if (!emailRegex.test(email.trim())) {
+            return res.status(400).json({
+                success: false,
+                message: "Please provide a valid email address."
+            });
         }
 
         // 3. Check if email already exists
