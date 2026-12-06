@@ -26,7 +26,11 @@ export const Login=()=>{
             await login(credentials)
             navigate("/dashboard");
         } catch (error) {
-            setError(error.message)
+            const message =
+                error.response?.data?.message ||
+                "Something went wrong. Please try again.";
+
+            setError(error.message);
         }finally{
             setLoading(false)
         }

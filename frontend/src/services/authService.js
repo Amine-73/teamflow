@@ -5,22 +5,25 @@ if (!API_URL) {
     throw new Error("VITE_API_URL is not configured");
 }
 
-export const registerUser=async(userData)=>{
+export const registerUser = async (userData) => {
+    const response = await fetch(`${API_URL}/auth/register`, {
+        method: "POST",
+        headers: {
+            "Content-type": "application/json"
+        },
+        body: JSON.stringify(userData)
+    });
 
-        const response=await fetch(`${API_URL}/auth/register`,{
-            method:"POST",
-            headers:{
-                "Content-type":"application/json"
-            },
-            body:JSON.stringify(userData)
-        })
-        if(!response.ok){
-            throw new Error (`register failed ${response.status}`)
-        }
-        const result =await response.json()
-        return result.data
-    
-}
+    const result = await response.json();
+
+    if (!response.ok) {
+        throw new Error(
+            result.message || "Something went wrong. Please try again."
+        );
+    }
+
+    return result.data;
+};
 
 export const loginUser=async (credentials)=>{
     const response=await fetch(`${API_URL}/auth/login`,{
@@ -32,8 +35,10 @@ export const loginUser=async (credentials)=>{
     })
     const result =await response.json();
 
-    if(!response.ok){
-        throw new Error (`Login failed ${response.status}`)
+    if (!response.ok) {
+        throw new Error(
+            result.message || "Something went wrong. Please try again."
+        );
     }
     return result.data;
 }

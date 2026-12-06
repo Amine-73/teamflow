@@ -29,7 +29,10 @@ const Register=()=>{
             await registerUser(credential);
             navigate("/login");
         } catch (error) {
-            setError(error.message)
+            const message =
+            error.response?.data?.message ||
+            "Something went wrong. Please try again.";
+            setError(error.message);
         }finally{
             setLoading(false);
         }
