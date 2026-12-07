@@ -3,6 +3,7 @@ import Sidebar from "../components/Sidebar";
 import Navbar from "../components/Navbar";
 import { useState, useEffect } from "react";
 import { getTasks, deleteTask ,updateTask} from "../services/taskServices";
+import Toast from "../components/Toast";
 
 
 const DashboardLayout = () => {
@@ -11,7 +12,17 @@ const DashboardLayout = () => {
     const [error, setError] = useState("");
     const [deletingTaskId, setDeletingTaskId] = useState(null);
     const [editingTask, setEditingTask] = useState(null);
+    const [toast, setToast] = useState(null);
 
+    useEffect(() => {
+        if (!toast) return;
+
+        const timer = setTimeout(() => {
+            setToast(null);
+        }, 3000);
+
+        return () => clearTimeout(timer);
+    }, [toast]);
 
     useEffect(() => {
     const fetchTasks = async () => {
@@ -32,11 +43,17 @@ const DashboardLayout = () => {
     fetchTasks();
     }, []);
 
+
     const handleTaskCreated = (createdTask) => {
     setTasks((previousTasks) => [
         createdTask,
         ...previousTasks
     ]);
+    setToast({
+        message: "Task created successfully!",
+        type: "success"
+    });
+    
     };
 
     const handleDeleteTask=async (id)=>{
@@ -46,8 +63,16 @@ const DashboardLayout = () => {
         setTasks((previousTasks) =>
             previousTasks.filter((task) => task._id !== id)
         );
+        setToast({
+            message: "Task deleted successfully!",
+            type: "success"
+        });
       } catch (error) {
         setError(error.message)
+        setToast({
+            message: error.message || "Something went wrong. Please try again.",
+            type: "error"
+        });
         console.error(error.message);
       }finally{
         setDeletingTaskId(null)
@@ -68,8 +93,16 @@ const DashboardLayout = () => {
                 task._id === updatedTask._id ? updatedTask : task
             )
         );
+        setToast({
+            message: "Task status updated successfully!",
+            type: "success"
+        });
     } catch (error) {
         setError(error.message);
+        setToast({
+            message: error.message || "Something went wrong. Please try again.",
+            type: "error"
+        });
         console.error(error.message);
     }
     };
@@ -96,8 +129,16 @@ const DashboardLayout = () => {
                     : task
             )
         );
+        setToast({
+            message: "Task priority updated successfully!",
+            type: "success"
+        });
     } catch (error) {
         setError(error.message);
+        setToast({
+            message: error.message || "Something went wrong. Please try again.",
+            type: "error"
+        });
         console.error(error.message);
     }
 };
@@ -112,10 +153,18 @@ const handleEditTask = async (id, updatedData) => {
                 task._id === updatedTask._id ? updatedTask : task
             )
         );
+        setToast({
+            message: "Task updated successfully!",
+            type: "success"
+        });
 
         setEditingTask(null);
     } catch (error) {
         setError(error.message);
+        setToast({
+            message: error.message || "Something went wrong. Please try again.",
+            type: "error"
+        });
         console.error("Failed to edit task:", error.message);
     }
 };
@@ -128,7 +177,10 @@ const handleEditTask = async (id, updatedData) => {
 
             <main className="dashboard-main">
                 <Navbar />
-
+                 <Toast
+                        message={toast?.message}
+                        type={toast?.type}
+                />
                 <Outlet context={{
                     tasks,
                     setTasks,

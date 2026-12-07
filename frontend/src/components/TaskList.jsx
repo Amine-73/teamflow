@@ -1,3 +1,9 @@
+import { useState } from "react";
+import { createPortal } from "react-dom";
+
+
+
+
 function TaskList({
     tasks = [],
     totalTasks = 0,
@@ -7,8 +13,15 @@ function TaskList({
     onEditTask,
     deletingTaskId
 }) {
+
+
+
+    const [taskToDelete, setTaskToDelete] = useState(null);
+
     return (
-        <section className="task-list">
+        
+        <>
+            <section className="task-list">
             {tasks.length === 0 ? (
                 totalTasks === 0 ? (
                     <div className="empty-state">
@@ -129,11 +142,9 @@ function TaskList({
                                     <button
                                         className="delete-btn"
                                         disabled={deletingTaskId === e._id}
-                                        onClick={() => deleteTask(e._id)}
+                                        onClick={() => setTaskToDelete(e)}
                                     >
-                                        {deletingTaskId === e._id
-                                            ? "Deleting..."
-                                            : "Delete"}
+                                        {deletingTaskId === e._id ? "Deleting..." : "Delete"}
                                     </button>
                                 </div>
                             </li>
@@ -141,7 +152,46 @@ function TaskList({
                     })}
                 </ul>
             )}
+
+            
         </section>
+        {taskToDelete && createPortal(
+            <div className="confirm-overlay">
+                <div className="confirm-dialog">
+                    <h3>Delete task?</h3>
+
+                    <p>
+                        Are you sure you want to delete
+                        <strong> "{taskToDelete.title}"</strong>?
+                        This action cannot be undone.
+                    </p>
+
+                    <div className="confirm-actions">
+                        <button
+                            className="cancel-btn"
+                            onClick={() => setTaskToDelete(null)}
+                        >
+                            Cancel
+                        </button>
+
+                        <button
+                            className="delete-btn"
+                            disabled={deletingTaskId === taskToDelete._id}
+                            onClick={async () => {
+                                await deleteTask(taskToDelete._id);
+                                setTaskToDelete(null);
+                            }}
+                        >
+                            {deletingTaskId === taskToDelete._id
+                                ? "Deleting..."
+                                : "Delete"}
+                        </button>
+                    </div>
+                </div>
+            </div>,
+            document.body
+        )}
+        </>
     );
 }
 

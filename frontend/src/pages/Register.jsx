@@ -2,7 +2,7 @@ import '../auth.css'
 import { useState } from "react"
 import { useNavigate,Link } from "react-router-dom";
 import { registerUser } from '../services/authService';
-
+import { Eye, EyeOff } from "lucide-react";
 
 
 const Register=()=>{
@@ -89,13 +89,16 @@ const Register=()=>{
                             required
                         />
 
-                        <button
-                            type="button"
-                            className="password-toggle"
-                            onClick={() => setShowPassword(!showPassword)}
-                        >
-                            {showPassword ? "Hide" : "Show"}
-                        </button>
+                        {password && (
+                            <button
+                                type="button"
+                                className="password-toggle"
+                                onClick={() => setShowPassword(!showPassword)}
+                                aria-label={showPassword ? "Hide password" : "Show password"}
+                            >
+                                {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+                            </button>
+                        )}
                     </div>
                 </div>
 
