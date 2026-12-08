@@ -1280,3 +1280,51 @@
         transform: scaleX(0);
     }
 }
+
+.not-found {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    text-align: center;
+    background: #f8fafc;
+}
+
+.not-found-content {
+    max-width: 500px;
+}
+
+.not-found-content h1 {
+    font-size: 120px;
+    font-weight: 800;
+    color: #2563eb;
+    margin-bottom: 10px;
+}
+
+.not-found-content h2 {
+    font-size: 28px;
+    margin-bottom: 15px;
+    color: #1e293b;
+}
+
+.not-found-content p {
+    color: #64748b;
+    line-height: 1.6;
+    margin-bottom: 30px;
+}
+
+.not-found-btn {
+    display: inline-block;
+    padding: 12px 24px;
+    background: #2563eb;
+    color: white;
+    text-decoration: none;
+    border-radius: 8px;
+    font-weight: 600;
+    transition: background 0.2s ease;
+}
+
+.not-found-btn:hover {
+    background: #1d4ed8;
+}
