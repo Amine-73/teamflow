@@ -3,40 +3,23 @@ import "../App.css";
 import { useOutletContext } from "react-router-dom";
 
 const Dashboard = () => {
-    const { tasks, loading, error } = useOutletContext();
+    const { tasks, statistics, loading, error } = useOutletContext();
 
-    const totalTasks = tasks.length;
-
-    const inprogressTasks = tasks.filter(
-        (task) => task.status === "in-progress"
-    ).length;
-
-    const completedTasks = tasks.filter(
-        (task) => task.status === "done"
-    ).length;
-
-    const todoTasks = tasks.filter(
-        (task) => task.status === "to-do"
-    ).length;
-
-    const highPriorityTasks = tasks.filter(
-        (task) => task.priority === "high"
-    ).length;
-
-    const mediumPriorityTasks = tasks.filter(
-        (task) => task.priority === "medium"
-    ).length;
-
-    const lowPriorityTasks = tasks.filter(
-        (task) => task.priority === "low"
-    ).length;
+    const {
+        totalTasks,
+        inprogressTasks,
+        completedTasks,
+        todoTasks,
+        highPriorityTasks,
+        mediumPriorityTasks,
+        lowPriorityTasks
+    } = statistics;
 
     const recentTasks = tasks.slice(0, 4);
 
-
     const completionRate = totalTasks === 0
-    ? 0
-    : Math.round((completedTasks / totalTasks) * 100);
+        ? 0
+        : Math.round((completedTasks / totalTasks) * 100);
 
     return (
         <div className="dashboard-overview">

@@ -11,7 +11,10 @@ function TaskList({
     oneUpdatedTask,
     onUpdatePriority,
     onEditTask,
-    deletingTaskId
+    deletingTaskId,
+    pagination,
+    currentPage,
+    onPageChange
 }) {
 
 
@@ -155,6 +158,31 @@ function TaskList({
 
             
         </section>
+
+
+        {pagination && pagination.totalPages > 1 && (
+            <div className="pagination">
+                <button
+                    onClick={() => onPageChange(currentPage - 1)}
+                    disabled={!pagination.hasPrevPage}
+                >
+                    Previous
+                </button>
+
+                <span>
+                    Page {currentPage} of {pagination.totalPages}
+                </span>
+
+                <button
+                    onClick={() => onPageChange(currentPage + 1)}
+                    disabled={!pagination.hasNextPage}
+                >
+                    Next
+                </button>
+            </div>
+        )}
+
+        
         {taskToDelete && createPortal(
             <div className="confirm-overlay">
                 <div className="confirm-dialog">

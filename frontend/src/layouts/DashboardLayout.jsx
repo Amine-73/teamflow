@@ -1,10 +1,10 @@
+
 import { Outlet } from "react-router-dom";
 import Sidebar from "../components/Sidebar";
 import Navbar from "../components/Navbar";
 import { useState, useEffect } from "react";
-import { getTasks, deleteTask ,updateTask} from "../services/taskServices";
+import { getTasks, deleteTask, updateTask } from "../services/taskServices";
 import Toast from "../components/Toast";
-
 
 const DashboardLayout = () => {
     const [tasks, setTasks] = useState([]);
@@ -13,6 +13,30 @@ const DashboardLayout = () => {
     const [deletingTaskId, setDeletingTaskId] = useState(null);
     const [editingTask, setEditingTask] = useState(null);
     const [toast, setToast] = useState(null);
+    const [statistics, setStatistics] = useState({
+        totalTasks: 0,
+        todoTasks: 0,
+        inprogressTasks: 0,
+        completedTasks: 0,
+        highPriorityTasks: 0,
+        mediumPriorityTasks: 0,
+        lowPriorityTasks: 0
+    });
+    const [currentPage, setCurrentPage] = useState(1);
+    const [pagination, setPagination] = useState({
+        currentPage: 1,
+        totalPages: 0,
+        totalTasks: 0,
+        limit: 10,
+        hasNextPage: false,
+        hasPrevPage: false
+    });
+
+    const [filters, setFilters] = useState({
+        search: "",
+        status: "all",
+        priority: "all"
+    });
 
     useEffect(() => {
         if (!toast) return;
@@ -24,152 +48,165 @@ const DashboardLayout = () => {
         return () => clearTimeout(timer);
     }, [toast]);
 
-    useEffect(() => {
-    const fetchTasks = async () => {
+    const fetchTasks = async (page) => {
         setLoading(true);
         setError("");
 
         try {
-            const allTasks = await getTasks();
-            setTasks(allTasks);
+            const result = await getTasks(page, 10, filters);
+
+            setTasks(result.tasks);
+            setPagination(result.pagination);
+            setStatistics(result.statistics);
+
         } catch (error) {
             setError(error.message);
             console.error(error.message);
+
         } finally {
             setLoading(false);
         }
     };
 
-    fetchTasks();
-    }, []);
+    useEffect(() => {
+        fetchTasks(currentPage);
+    }, [currentPage, filters]);
 
+    const handlePageChange = (page) => {
+        if (page < 1 || page > pagination.totalPages) return;
+        setCurrentPage(page);
+    };
 
     const handleTaskCreated = (createdTask) => {
-    setTasks((previousTasks) => [
-        createdTask,
-        ...previousTasks
-    ]);
-    setToast({
-        message: "Task created successfully!",
-        type: "success"
-    });
-    
-    };
+        if (currentPage === 1) {
+            setTasks((previousTasks) => [
+                createdTask,
+                ...previousTasks
+            ]);
+        } else {
+            setCurrentPage(1);
+        }
 
-    const handleDeleteTask=async (id)=>{
-        setDeletingTaskId(id);
-      try {
-        await deleteTask(id)
-        setTasks((previousTasks) =>
-            previousTasks.filter((task) => task._id !== id)
-        );
+        setPagination((previous) => ({
+            ...previous,
+            totalTasks: previous.totalTasks + 1
+        }));
+
         setToast({
-            message: "Task deleted successfully!",
+            message: "Task created successfully!",
             type: "success"
         });
-      } catch (error) {
-        setError(error.message)
-        setToast({
-            message: error.message || "Something went wrong. Please try again.",
-            type: "error"
-        });
-        console.error(error.message);
-      }finally{
-        setDeletingTaskId(null)
-      }
-    }
+    };
 
+    const handleDeleteTask = async (id) => {
+        setDeletingTaskId(id);
 
+        try {
+            await deleteTask(id);
 
+            setPagination((previous) => ({
+                ...previous,
+                totalTasks: Math.max(0, previous.totalTasks - 1)
+            }));
+
+            setToast({
+                message: "Task deleted successfully!",
+                type: "success"
+            });
+
+            if (tasks.length === 1 && currentPage > 1) {
+                setCurrentPage((previous) => previous - 1);
+            } else {
+                fetchTasks(currentPage);
+            }
+        } catch (error) {
+            setError(error.message);
+
+            setToast({
+                message: error.message || "Something went wrong. Please try again.",
+                type: "error"
+            });
+
+            console.error(error.message);
+        } finally {
+            setDeletingTaskId(null);
+        }
+    };
 
     const handleUpdateStatus = async (id, newStatus) => {
-    try {
-        const updatedTask = await updateTask(id, {
-            status: newStatus
-        });
+        try {
+            const updatedTask = await updateTask(id, {
+                status: newStatus
+            });
 
-        setTasks((previousTasks) =>
-            previousTasks.map((task) =>
-                task._id === updatedTask._id ? updatedTask : task
-            )
-        );
-        setToast({
-            message: "Task status updated successfully!",
-            type: "success"
-        });
-    } catch (error) {
-        setError(error.message);
-        setToast({
-            message: error.message || "Something went wrong. Please try again.",
-            type: "error"
-        });
-        console.error(error.message);
-    }
+            setTasks((previousTasks) =>
+                previousTasks.map((task) =>
+                    task._id === updatedTask._id ? updatedTask : task
+                )
+            );
+
+            setToast({
+                message: "Task status updated successfully!",
+                type: "success"
+            });
+        } catch (error) {
+            setError(error.message);
+            setToast({
+                message: error.message || "Something went wrong. Please try again.",
+                type: "error"
+            });
+        }
     };
 
+    const handleUpdatePriority = async (id, newPriority) => {
+        try {
+            const updatedTask = await updateTask(id, {
+                priority: newPriority
+            });
 
+            setTasks((previousTasks) =>
+                previousTasks.map((task) =>
+                    task._id === updatedTask._id ? updatedTask : task
+                )
+            );
 
+            setToast({
+                message: "Task priority updated successfully!",
+                type: "success"
+            });
+        } catch (error) {
+            setError(error.message);
+            setToast({
+                message: error.message || "Something went wrong. Please try again.",
+                type: "error"
+            });
+        }
+    };
 
-    
+    const handleEditTask = async (id, updatedData) => {
+        try {
+            const updatedTask = await updateTask(id, updatedData);
 
+            setTasks((previousTasks) =>
+                previousTasks.map((task) =>
+                    task._id === updatedTask._id ? updatedTask : task
+                )
+            );
 
+            setToast({
+                message: "Task updated successfully!",
+                type: "success"
+            });
 
-
-
-  const handleUpdatePriority = async (id, newPriority) => {
-    try {
-        const updatedPriority = await updateTask(id, {
-            priority: newPriority
-        });
-
-        setTasks((previousTasks) =>
-            previousTasks.map((task) =>
-                task._id === updatedPriority._id
-                    ? updatedPriority
-                    : task
-            )
-        );
-        setToast({
-            message: "Task priority updated successfully!",
-            type: "success"
-        });
-    } catch (error) {
-        setError(error.message);
-        setToast({
-            message: error.message || "Something went wrong. Please try again.",
-            type: "error"
-        });
-        console.error(error.message);
-    }
-};
-
-
-const handleEditTask = async (id, updatedData) => {
-    try {
-        const updatedTask = await updateTask(id, updatedData);
-
-        setTasks((previousTasks) =>
-            previousTasks.map((task) =>
-                task._id === updatedTask._id ? updatedTask : task
-            )
-        );
-        setToast({
-            message: "Task updated successfully!",
-            type: "success"
-        });
-
-        setEditingTask(null);
-    } catch (error) {
-        setError(error.message);
-        setToast({
-            message: error.message || "Something went wrong. Please try again.",
-            type: "error"
-        });
-        console.error("Failed to edit task:", error.message);
-    }
-};
-
-
+            setEditingTask(null);
+        } catch (error) {
+            setError(error.message);
+            setToast({
+                message: error.message || "Something went wrong. Please try again.",
+                type: "error"
+            });
+        }
+    };
 
     return (
         <div className="dashboard">
@@ -177,15 +214,18 @@ const handleEditTask = async (id, updatedData) => {
 
             <main className="dashboard-main">
                 <Navbar />
-                 <Toast
-                        message={toast?.message}
-                        type={toast?.type}
+
+                <Toast
+                    message={toast?.message}
+                    type={toast?.type}
                 />
+
                 <Outlet context={{
                     tasks,
                     setTasks,
                     loading,
                     error,
+                    statistics,
                     deletingTaskId,
                     editingTask,
                     setEditingTask,
@@ -193,8 +233,13 @@ const handleEditTask = async (id, updatedData) => {
                     handleDeleteTask,
                     handleEditTask,
                     handleUpdateStatus,
-                    handleUpdatePriority
-                }} />            
+                    handleUpdatePriority,
+                    currentPage,
+                    pagination,
+                    handlePageChange,
+                    filters,
+                    setFilters,
+                }} />
             </main>
         </div>
     );

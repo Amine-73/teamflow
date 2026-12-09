@@ -6,24 +6,37 @@ const getAuthHeaders = () => ({
 });
 
 
-export const getTasks = async () => {
+export const getTasks = async (
+    page = 1,
+    limit = 10,
+    filters = {}
+) => {
+    const params = new URLSearchParams({
+        page,
+        limit,
+        search: filters.search || "",
+        status: filters.status || "all",
+        priority: filters.priority || "all"
+    });
+
     const response = await fetch(
-        `${API_URL}/tasks`,
+        `${API_URL}/tasks?${params.toString()}`,
         {
             headers: getAuthHeaders()
         }
     );
 
     if (!response.ok) {
-        throw new Error(
-            `Retrieve data failed: ${response.status}`
-        );
+        throw new Error(`Retrieve data failed: ${response.status}`);
     }
 
     const result = await response.json();
 
-
-    return result.data;
+    return {
+        tasks: result.data,
+        pagination: result.pagination,
+        statistics: result.statistics
+    };
 };
 
 
