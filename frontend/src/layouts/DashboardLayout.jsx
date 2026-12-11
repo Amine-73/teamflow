@@ -37,6 +37,7 @@ const DashboardLayout = () => {
         status: "all",
         priority: "all"
     });
+    const [recentTasks, setRecentTasks] = useState([]);
 
     useEffect(() => {
         if (!toast) return;
@@ -58,6 +59,7 @@ const DashboardLayout = () => {
             setTasks(result.tasks);
             setPagination(result.pagination);
             setStatistics(result.statistics);
+            setRecentTasks(result.recentTasks || []);
 
         } catch (error) {
             setError(error.message);
@@ -77,20 +79,12 @@ const DashboardLayout = () => {
         setCurrentPage(page);
     };
 
-    const handleTaskCreated = (createdTask) => {
+    const handleTaskCreated = async () => {
         if (currentPage === 1) {
-            setTasks((previousTasks) => [
-                createdTask,
-                ...previousTasks
-            ]);
+            await fetchTasks(1);
         } else {
             setCurrentPage(1);
         }
-
-        setPagination((previous) => ({
-            ...previous,
-            totalTasks: previous.totalTasks + 1
-        }));
 
         setToast({
             message: "Task created successfully!",
@@ -104,11 +98,6 @@ const DashboardLayout = () => {
         try {
             await deleteTask(id);
 
-            setPagination((previous) => ({
-                ...previous,
-                totalTasks: Math.max(0, previous.totalTasks - 1)
-            }));
-
             setToast({
                 message: "Task deleted successfully!",
                 type: "success"
@@ -117,8 +106,9 @@ const DashboardLayout = () => {
             if (tasks.length === 1 && currentPage > 1) {
                 setCurrentPage((previous) => previous - 1);
             } else {
-                fetchTasks(currentPage);
+                await fetchTasks(currentPage);
             }
+
         } catch (error) {
             setError(error.message);
 
@@ -128,6 +118,7 @@ const DashboardLayout = () => {
             });
 
             console.error(error.message);
+
         } finally {
             setDeletingTaskId(null);
         }
@@ -135,22 +126,20 @@ const DashboardLayout = () => {
 
     const handleUpdateStatus = async (id, newStatus) => {
         try {
-            const updatedTask = await updateTask(id, {
+            await updateTask(id, {
                 status: newStatus
             });
 
-            setTasks((previousTasks) =>
-                previousTasks.map((task) =>
-                    task._id === updatedTask._id ? updatedTask : task
-                )
-            );
+            await fetchTasks(currentPage);
 
             setToast({
                 message: "Task status updated successfully!",
                 type: "success"
             });
+
         } catch (error) {
             setError(error.message);
+
             setToast({
                 message: error.message || "Something went wrong. Please try again.",
                 type: "error"
@@ -160,15 +149,14 @@ const DashboardLayout = () => {
 
     const handleUpdatePriority = async (id, newPriority) => {
         try {
-            const updatedTask = await updateTask(id, {
+            
+            await updateTask(id, {
                 priority: newPriority
             });
 
-            setTasks((previousTasks) =>
-                previousTasks.map((task) =>
-                    task._id === updatedTask._id ? updatedTask : task
-                )
-            );
+            
+            await fetchTasks(currentPage);
+
 
             setToast({
                 message: "Task priority updated successfully!",
@@ -185,14 +173,10 @@ const DashboardLayout = () => {
 
     const handleEditTask = async (id, updatedData) => {
         try {
-            const updatedTask = await updateTask(id, updatedData);
+            await updateTask(id, updatedData);
 
-            setTasks((previousTasks) =>
-                previousTasks.map((task) =>
-                    task._id === updatedTask._id ? updatedTask : task
-                )
-            );
-
+            
+            await fetchTasks(currentPage);
             setToast({
                 message: "Task updated successfully!",
                 type: "success"
@@ -239,6 +223,7 @@ const DashboardLayout = () => {
                     handlePageChange,
                     filters,
                     setFilters,
+                    recentTasks
                 }} />
             </main>
         </div>

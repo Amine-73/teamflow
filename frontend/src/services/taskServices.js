@@ -35,7 +35,8 @@ export const getTasks = async (
     return {
         tasks: result.data,
         pagination: result.pagination,
-        statistics: result.statistics
+        statistics: result.statistics,
+        recentTasks: result.recentTasks
     };
 };
 

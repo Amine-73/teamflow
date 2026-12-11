@@ -3,7 +3,7 @@ import "../App.css";
 import { useOutletContext } from "react-router-dom";
 
 const Dashboard = () => {
-    const { tasks, statistics, loading, error } = useOutletContext();
+    const { tasks, statistics, recentTasks, loading, error } = useOutletContext();
 
     const {
         totalTasks,
@@ -15,7 +15,7 @@ const Dashboard = () => {
         lowPriorityTasks
     } = statistics;
 
-    const recentTasks = tasks.slice(0, 4);
+    // const recentTasks = tasks.slice(0, 4);
 
     const completionRate = totalTasks === 0
         ? 0

@@ -64,7 +64,7 @@ export const getTasks = async (req, res, next) => {
 
         const skip = (page - 1) * limit;
 
-        const [tasks, totalTasks, statistics] = await Promise.all([
+        const [tasks, totalTasks, statistics, recentTasks] = await Promise.all([
             Task.find(filter)
                 .sort({ createdAt: -1 })
                 .skip(skip)
@@ -98,8 +98,13 @@ export const getTasks = async (req, res, next) => {
                         ]
                     }
                 }
-            ])
+            ]),
+
+            Task.find({ owner })
+                .sort({ createdAt: -1 })
+                .limit(4)
         ]);
+
 
         const statusCounts = Object.fromEntries(
             statistics[0].status.map(item => [item._id, item.count])
@@ -135,7 +140,8 @@ export const getTasks = async (req, res, next) => {
                 hasNextPage: page < totalPages,
                 hasPrevPage: page > 1
             },
-            statistics: dashboardStats
+            statistics: dashboardStats,
+            recentTasks
         });
 
     } catch (error) {
